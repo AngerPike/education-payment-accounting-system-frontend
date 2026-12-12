@@ -29,6 +29,17 @@ async function create() {
   }
 }
 
+async function remove(id) {
+  if (!confirm('Удалить студента?')) return;
+  error.value = '';
+  try {
+    await api.delete(`/students/${id}`);
+    await load();
+  } catch (e) {
+    error.value = e.response?.data?.message ?? 'Не удалось удалить студента';
+  }
+}
+
 onMounted(load);
 </script>
 
@@ -51,21 +62,28 @@ onMounted(load);
     </form>
 
     <table>
-      <thead>
-        <tr><th>ФИО</th><th>Группа</th><th>К оплате</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="s in students" :key="s.id"
-            style="cursor:pointer"
-            @click="router.push(`/students/${s.id}`)">
-          <td>{{ s.fullName }}</td>
-          <td>{{ s.groupName }}</td>
-          <td>{{ Number(s.totalDue).toLocaleString('ru-RU') }} ₽</td>
-        </tr>
-        <tr v-if="!students.length">
-          <td colspan="3">Студентов пока нет</td>
-        </tr>
-      </tbody>
-    </table>
+  <thead>
+    <tr>
+      <th>ФИО</th><th>Группа</th><th>К оплате</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr v-for="s in students" :key="s.id">
+      <td style="cursor:pointer" @click="router.push(`/students/${s.id}`)">{{ s.fullName }}</td>
+      <td>{{ s.groupName }}</td>
+      <td>{{ Number(s.totalDue).toLocaleString('ru-RU') }} ₽</td>
+      <td>
+        <button
+          style="background:#d32f2f; padding:4px 10px"
+          @click.stop="remove(s.id)">
+          Удалить
+        </button>
+      </td>
+    </tr>
+    <tr v-if="!students.length">
+      <td colspan="4">Студентов пока нет</td>
+    </tr>
+  </tbody>
+</table>
   </div>
 </template>
