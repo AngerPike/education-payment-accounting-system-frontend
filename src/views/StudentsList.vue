@@ -29,6 +29,7 @@ async function create() {
   }
 }
 
+
 async function remove(id) {
   if (!confirm('Удалить студента?')) return;
   error.value = '';
@@ -36,7 +37,11 @@ async function remove(id) {
     await api.delete(`/students/${id}`);
     await load();
   } catch (e) {
-    error.value = e.response?.data?.message ?? 'Не удалось удалить студента';
+    if (e.response?.status === 409) {
+      error.value = 'Нельзя удалить студента: у него есть зарегистрированные платежи. Сначала удалите его платежи или обратитесь к администратору.';
+    } else {
+      error.value = e.response?.data?.message ?? 'Не удалось удалить студента';
+    }
   }
 }
 
@@ -57,10 +62,9 @@ onMounted(load);
       <input v-model="form.groupName" />
       <label>Сумма к оплате, руб.</label>
       <input v-model.number="form.totalDue" type="number" min="0" step="0.01" required />
-      <p v-if="error" class="error">{{ error }}</p>
       <button type="submit" style="margin-top:12px">Сохранить</button>
     </form>
-
+    <p v-if="error" class="error">{{ error }}</p>
     <table>
   <thead>
     <tr>

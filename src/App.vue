@@ -44,5 +44,12 @@ input, select {
   padding: 8px; border: 1px solid #ccc; border-radius: 6px; width: 100%;
 }
 label { display: block; margin: 12px 0 4px; font-size: 14px; color: #555; }
-.error { color: #d32f2f; margin-top: 8px; }
+.error {
+  color: #d32f2f;
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
 </style>
